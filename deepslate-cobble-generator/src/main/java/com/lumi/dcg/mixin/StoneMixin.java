@@ -12,12 +12,15 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(LavaFluid.class)
 public class StoneMixin {
     @Redirect(
-            method = "spreadTo", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/LevelAccessor;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z")
+            method = "spreadTo",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/LevelAccessor;setBlockAndUpdate(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z"
+            )
     )
-    public boolean redirectBlockState(LevelAccessor world, BlockPos pos, BlockState state, int i) {
+    public boolean redirectBlockState(LevelAccessor world, BlockPos pos, BlockState state) {
         if (pos.getY() < 1) {
-            return world.setBlock(pos, Blocks.DEEPSLATE.defaultBlockState(), i);
+            return world.setBlockAndUpdate(pos, Blocks.DEEPSLATE.defaultBlockState());
         }
-        return world.setBlock(pos, state, i);
+        return world.setBlockAndUpdate(pos, state);
     }
 }
